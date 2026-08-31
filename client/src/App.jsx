@@ -60,6 +60,7 @@ function Home() {
 
           <nav className="site-nav">
             <button onClick={() => navigate("/login")}>Sign in</button>
+
             <button
               className="nav-signup"
               onClick={() => navigate("/register")}
@@ -159,6 +160,7 @@ function Home() {
             <div className="feature-icon">
               <Link2 size={18} />
             </div>
+
             <div>
               <h3>Shorten any URL</h3>
               <p>Generate compact links that are easier to share.</p>
@@ -169,6 +171,7 @@ function Home() {
             <div className="feature-icon">
               <TrendingUp size={18} />
             </div>
+
             <div>
               <h3>Track clicks</h3>
               <p>See how many times your shortened links are opened.</p>
@@ -179,6 +182,7 @@ function Home() {
             <div className="feature-icon">
               <BarChart3 size={18} />
             </div>
+
             <div>
               <h3>Manage everything</h3>
               <p>Keep all your shortened links together in one place.</p>
@@ -196,6 +200,7 @@ function Home() {
 
 function Auth({ initialMode = "login", onAuth }) {
   const [mode, setMode] = useState(initialMode);
+
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -238,6 +243,7 @@ function Auth({ initialMode = "login", onAuth }) {
       localStorage.setItem("shorturl_user", JSON.stringify(data.user));
 
       onAuth(data.user);
+
       navigate("/dashboard");
     } catch (err) {
       setError(err.message);
@@ -730,19 +736,57 @@ export default function App() {
     };
   }, []);
 
+  /*
+    Keep the browser URL and the rendered page synchronized.
+  */
+
+  useEffect(() => {
+    if (
+      user &&
+      (path === "/login" || path === "/register")
+    ) {
+      navigate("/dashboard");
+    }
+
+    if (!user && path === "/dashboard") {
+      navigate("/login");
+    }
+  }, [user, path]);
+
   const logout = () => {
     localStorage.removeItem("shorturl_token");
     localStorage.removeItem("shorturl_user");
 
     setUser(null);
+
     navigate("/");
   };
 
+  /*
+    Logged-in user
+  */
+
   if (user) {
-    if (path === "/login" || path === "/register" || path === "/") {
-      if (path === "/") {
-        return <Home />;
-      }
+    if (path === "/") {
+      return <Home />;
+    }
+
+    if (path === "/login" || path === "/register") {
+      return (
+        <Dashboard
+          user={user}
+          onLogout={logout}
+        />
+      );
+    }
+
+    if (path === "/dashboard") {
+      return (
+        <Dashboard
+          user={user}
+          onLogout={logout}
+        />
+      );
     }
 
     return (
@@ -752,6 +796,10 @@ export default function App() {
       />
     );
   }
+
+  /*
+    Logged-out user
+  */
 
   if (path === "/register") {
     return (
@@ -763,6 +811,15 @@ export default function App() {
   }
 
   if (path === "/login") {
+    return (
+      <Auth
+        initialMode="login"
+        onAuth={setUser}
+      />
+    );
+  }
+
+  if (path === "/dashboard") {
     return (
       <Auth
         initialMode="login"
